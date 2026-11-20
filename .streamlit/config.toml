@@ -1,0 +1,4 @@
+[server]
+# Only this computer can open the dashboard (it shows details about this PC's hardware).
+address = "127.0.0.1"
+port = 8501

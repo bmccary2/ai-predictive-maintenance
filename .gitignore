@@ -1,0 +1,17 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Generated data and models (recreate with: python generate_data.py && python train.py)
+data/
+models/
+
+# Personal: this PC's recorded metrics and backups live under data/ and models/ (ignored above)
+*.bak
+
+# Local tooling
+.claude/
+.vscode/
+.idea/
