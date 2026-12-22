@@ -17,12 +17,16 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 from features import SENSORS, build_features
+from style import palette, plotly_frame, status_md
 
-st.set_page_config(page_title="Predictive Maintenance", page_icon="🛠️", layout="wide")
+st.set_page_config(page_title="Predictive Maintenance", page_icon=":material/speed:", layout="wide")
+st.logo("assets/logo.svg", icon_image="assets/mark.svg", size="large")
+C = palette()  # chart colors for the viewer's light/dark mode
 
 MODELS = Path("models")
 DATA = Path("data/sensor_data.csv")
-UNITS = {"temperature": "°C", "vibration": "mm/s", "pressure": "psi", "rpm": "rpm", "power": "kW"}
+SENSOR_LABELS = {"temperature": "Temperature (°C)", "vibration": "Vibration (mm/s)", "pressure": "Pressure (psi)",
+                 "rpm": "Speed (rpm)", "power": "Power (kW)"}
 RISK_HIGH, RISK_MED = 0.6, 0.3
 
 
@@ -48,8 +52,24 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+FEATURE_SUFFIXES = {"vs_baseline": "vs. its normal", "delta_24h": "change over 24h"}
+
+
+def feature_label(name: str) -> str:
+    """'vibration_mean_6h' -> 'Vibration, 6h average'."""
+    sensor, _, rest = name.partition("_")
+    sensor = SENSOR_LABELS.get(sensor, sensor).split(" (")[0]
+    if not rest:
+        return sensor
+    if rest in FEATURE_SUFFIXES:
+        return f"{sensor} {FEATURE_SUFFIXES[rest]}"
+    kind, _, window = rest.partition("_")
+    kind = {"mean": "average", "std": "variability"}.get(kind, kind)
+    return f"{sensor}, {window} {kind}".replace(" ,", ",")
+
+
 def status_of(risk: float) -> str:
-    return "🔴 Critical" if risk >= RISK_HIGH else "🟡 Warning" if risk >= RISK_MED else "🟢 Healthy"
+    return "Critical" if risk >= RISK_HIGH else "Warning" if risk >= RISK_MED else "Healthy"
 
 
 # ---------------- First run: create demo data + train models ----------------
@@ -73,9 +93,13 @@ clf, iso, metrics = load_models()
 # ---------------- Sidebar ----------------
 IS_WINDOWS = sys.platform == "win32"
 PC_PAGES = ["My PC (live)", "Hardware health"]
-st.sidebar.title("🛠️ Predictive Maintenance")
+NAV_ICONS = {
+    "Fleet overview": "factory", "Machine detail": "precision_manufacturing", "Model insights": "insights",
+    "My PC (live)": "monitor_heart", "Hardware health": "memory",
+}
 page = st.sidebar.radio(
-    "View", ["Fleet overview", "Machine detail", "Model insights", *(PC_PAGES if IS_WINDOWS else [])]
+    "View", ["Fleet overview", "Machine detail", "Model insights", *(PC_PAGES if IS_WINDOWS else [])],
+    format_func=lambda p: f":material/{NAV_ICONS[p]}: {p}", label_visibility="collapsed",
 )
 if not IS_WINDOWS:
     st.sidebar.caption("The *My PC* and *Hardware health* pages read Windows hardware data, "
@@ -121,43 +145,60 @@ latest["status"] = latest["risk_smooth"].apply(status_of)
 
 # ---------------- Fleet overview ----------------
 if page == "Fleet overview":
+    st.caption(f"DEMO PLANT · 30 SIMULATED MACHINES · {pd.Timestamp(now):%a %d %b %Y, %H:%M}".upper())
     st.title("Fleet overview")
-    st.caption(f"As of {pd.Timestamp(now):%Y-%m-%d %H:%M}")
 
     n = len(latest)
     crit = (latest.risk_smooth >= RISK_HIGH).sum()
     warn = ((latest.risk_smooth >= RISK_MED) & (latest.risk_smooth < RISK_HIGH)).sum()
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Machines", n)
-    c2.metric("🟢 Healthy", n - crit - warn)
-    c3.metric("🟡 Warning", warn)
-    c4.metric("🔴 Critical", crit)
+    with st.container(horizontal=True):
+        st.metric("Machines on the floor", n, border=True)
+        st.metric("Running normally", f":green[{n - crit - warn}]", border=True)
+        st.metric("Need an inspection", f":orange[{warn}]" if warn else 0, border=True,
+                  help=f"Failure risk between {RISK_MED:.0%} and {RISK_HIGH:.0%} in the next 24 hours.")
+        st.metric("Likely to fail within 24h", f":red[{crit}]" if crit else 0, border=True,
+                  help=f"Failure risk of {RISK_HIGH:.0%} or more.")
 
-    st.subheader("Machines ranked by failure risk")
+    if crit:
+        worst = latest.sort_values("risk_smooth", ascending=False).head(crit).index
+        st.error(f"Schedule maintenance for **{', '.join(worst)}** before the next shift.",
+                 title=f"{crit} machine{'s' if crit > 1 else ''} likely to fail", icon=":material/build:")
+
+    st.subheader("Machines by failure risk")
     table = latest.sort_values("risk_smooth", ascending=False)[
         ["status", "risk_smooth", "anomaly", *SENSORS]
     ].rename(columns={"risk_smooth": "risk (24h)", "anomaly": "anomalous now"})
+    table["risk (24h)"] *= 100
+    table.index.name = "Machine"
+    status_colors = {"Healthy": C.OK, "Warning": C.WARN, "Critical": C.CRIT}
+    styled = table.style.map(lambda s: f"color: {status_colors[s]}; font-weight: 600", subset=["status"])
     st.dataframe(
-        table,
+        styled,
         width="stretch",
         column_config={
+            "status": st.column_config.TextColumn("Status"),
             "risk (24h)": st.column_config.ProgressColumn(
-                "Failure risk (next 24h)", min_value=0, max_value=1, format="percent"
+                "Failure risk (next 24h)", min_value=0, max_value=100, format="%.0f%%", color=C.ACCENT
             ),
-            **{s: st.column_config.NumberColumn(f"{s} ({UNITS[s]})", format="%.1f") for s in SENSORS},
+            "anomalous now": st.column_config.CheckboxColumn("Unusual now"),
+            **{s: st.column_config.NumberColumn(SENSOR_LABELS[s], format="%.1f") for s in SENSORS},
         },
+        alt="Machines ranked by failure risk with current sensor readings",
     )
 
-    st.subheader("Risk heatmap (last 7 days)")
+    st.subheader("Risk over the last 7 days")
+    st.caption("Each row is a machine, highest risk at the top. "
+               f"{'Darker' if st.context.theme.type == 'light' else 'Brighter'} means more likely to fail.")
     recent = view[view["timestamp"] > pd.Timestamp(now) - pd.Timedelta(days=7)]
     pivot = recent.pivot_table(index="machine_id", columns="timestamp", values="risk_smooth")
     pivot = pivot.loc[latest.sort_values("risk_smooth", ascending=False).index]
     fig = go.Figure(go.Heatmap(
-        z=pivot.values, x=pivot.columns, y=pivot.index,
-        colorscale=[[0, "#1a9850"], [0.3, "#fee08b"], [0.6, "#f46d43"], [1, "#a50026"]],
-        zmin=0, zmax=1, colorbar=dict(title="Risk"),
+        z=pivot.values, x=pivot.columns, y=pivot.index, colorscale=C.RISK_SCALE, zmin=0, zmax=1, xgap=0, ygap=2,
+        colorbar=dict(title="Risk", tickformat=".0%", thickness=10, outlinewidth=0),
+        hovertemplate="%{y}<br>%{x|%b %d %H:%M}<br>Risk %{z:.0%}<extra></extra>",
     ))
-    fig.update_layout(height=max(300, 22 * len(pivot)), margin=dict(l=0, r=0, t=10, b=0))
+    plotly_frame(fig, height=max(300, 22 * len(pivot)))
+    fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, width="stretch")
 
 # ---------------- Machine detail ----------------
@@ -168,56 +209,76 @@ elif page == "Machine detail":
     m = view[(view.machine_id == mid) & (view.timestamp > pd.Timestamp(now) - pd.Timedelta(days=days))]
     cur = latest.loc[mid]
 
-    st.title(f"Machine {mid}")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Status", cur.status)
-    c2.metric("Failure risk (24h)", f"{cur.risk_smooth:.0%}")
-    c3.metric("Anomaly score", f"{cur.anomaly_score:.3f}", "anomalous" if cur.anomaly else "normal",
-              delta_color="inverse" if cur.anomaly else "off")
+    st.caption(f"MACHINE DETAIL · LAST {days} DAYS")
+    st.title(mid)
+    with st.container(horizontal=True):
+        st.metric("Status", status_md(cur.status), border=True)
+        st.metric("Failure risk (next 24h)", f"{cur.risk_smooth:.0%}", border=True)
+        st.metric("Anomaly score", f"{cur.anomaly_score:.3f}", "unusual" if cur.anomaly else "normal",
+                  delta_color="inverse" if cur.anomaly else "off", delta_arrow="off", border=True,
+                  help="How far current readings are from healthy operation. Above 0 counts as unusual.")
 
     if cur.risk_smooth >= RISK_HIGH:
-        st.error("High probability of failure within 24 hours. Schedule maintenance now.")
+        st.error("Likely to fail within 24 hours. Schedule maintenance now.", icon=":material/build:")
     elif cur.risk_smooth >= RISK_MED:
-        st.warning("Degradation detected. Plan an inspection.")
+        st.warning("Readings are drifting. Plan an inspection.", icon=":material/search:")
 
-    fig = make_subplots(rows=len(SENSORS) + 1, cols=1, shared_xaxes=True, vertical_spacing=0.025,
-                        subplot_titles=["Failure risk"] + [f"{s} ({UNITS[s]})" for s in SENSORS])
+    fig = make_subplots(rows=len(SENSORS) + 1, cols=1, shared_xaxes=True, vertical_spacing=0.035,
+                        subplot_titles=["Failure risk"] + [SENSOR_LABELS[s] for s in SENSORS])
     fig.add_trace(go.Scatter(x=m.timestamp, y=m.risk_smooth, fill="tozeroy", name="risk",
-                             line=dict(color="#d73027")), row=1, col=1)
-    fig.add_hline(y=RISK_HIGH, line_dash="dash", line_color="red", row=1, col=1)
-    fig.add_hline(y=RISK_MED, line_dash="dot", line_color="orange", row=1, col=1)
+                             line=dict(color=C.ACCENT, width=1.5), fillcolor=C.ACCENT_FILL), row=1, col=1)
+    fig.add_hline(y=RISK_HIGH, line_dash="dash", line_color=C.CRIT, line_width=1, row=1, col=1)
+    fig.add_hline(y=RISK_MED, line_dash="dot", line_color=C.WARN, line_width=1, row=1, col=1)
+    a = m[m.anomaly]
     for i, s in enumerate(SENSORS, start=2):
-        fig.add_trace(go.Scatter(x=m.timestamp, y=m[s], name=s, line=dict(width=1.2)), row=i, col=1)
-        a = m[m.anomaly]
-        fig.add_trace(go.Scatter(x=a.timestamp, y=a[s], mode="markers", name="anomaly",
-                                 marker=dict(color="red", size=5), showlegend=(i == 2)), row=i, col=1)
-    fig.update_layout(height=180 * (len(SENSORS) + 1), showlegend=False, margin=dict(t=30, b=0))
-    fig.update_yaxes(range=[0, 1], row=1, col=1)
+        fig.add_trace(go.Scatter(x=m.timestamp, y=m[s], name=s, line=dict(width=1.2, color=C.INK)), row=i, col=1)
+        fig.add_trace(go.Scatter(x=a.timestamp, y=a[s], mode="markers", name="unusual",
+                                 marker=dict(color=C.ACCENT, size=6, line=dict(width=1, color=C.BG))),
+                      row=i, col=1)
+    plotly_frame(fig, height=170 * (len(SENSORS) + 1), showlegend=False)
+    fig.update_layout(margin=dict(l=0, r=0, t=30, b=0))
+    fig.update_annotations(font=dict(size=13, color=C.MUTED), xanchor="left", x=0)
+    fig.update_yaxes(range=[0, 1], tickformat=".0%", row=1, col=1)
     st.plotly_chart(fig, width="stretch")
+    st.caption("Blue dots mark readings the anomaly detector flagged as unusual.")
 
     if "fault_type" in m.columns and (m.fault_type != "none").any():
-        st.info(f"Ground truth (synthetic data): developing fault = **{m.fault_type[m.fault_type != 'none'].iloc[-1]}**")
+        fault = m.fault_type[m.fault_type != "none"].iloc[-1].replace("_", " ")
+        st.info(f"This simulated machine is developing **{fault}**.", title="Answer key (demo data)",
+                icon=":material/fact_check:")
 
 # ---------------- Model insights ----------------
 else:
+    st.caption("HOW THE MODELS ARE DOING")
     st.title("Model insights")
-    c1, c2 = st.columns(2)
-    c1.metric("ROC-AUC (held-out machines)", f"{metrics['roc_auc']:.3f}")
-    c2.metric("PR-AUC (held-out machines)", f"{metrics['pr_auc']:.3f}")
-    st.caption("Test machines: " + ", ".join(metrics["test_machines"]))
+    with st.container(horizontal=True):
+        st.metric("ROC-AUC", f"{metrics['roc_auc']:.3f}", border=True,
+                  help="How well the model ranks failing machines above healthy ones (1.0 is perfect).")
+        st.metric("PR-AUC", f"{metrics['pr_auc']:.3f}", border=True,
+                  help="Precision and recall combined, for the rare at-risk hours (1.0 is perfect).")
+    st.caption(f"Scored on {len(metrics['test_machines'])} machines the model never saw in training: "
+               + ", ".join(metrics["test_machines"]))
 
-    st.subheader("Top features driving failure predictions")
-    imp = pd.Series(metrics["top_features"]).sort_values()
-    fig = go.Figure(go.Bar(x=imp.values, y=imp.index, orientation="h", marker_color="#4575b4"))
-    fig.update_layout(height=450, margin=dict(l=0, r=0, t=10, b=0), xaxis_title="Importance")
-    st.plotly_chart(fig, width="stretch")
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.subheader("What the failure model looks at")
+        imp = pd.Series(metrics["top_features"]).sort_values()
+        imp.index = imp.index.map(feature_label)
+        colors = [C.MUTED] * (len(imp) - 3) + [C.ACCENT] * min(3, len(imp))
+        fig = go.Figure(go.Bar(x=imp.values, y=imp.index, orientation="h", marker_color=colors,
+                               hovertemplate="%{y}: %{x:.3f}<extra></extra>"))
+        plotly_frame(fig, height=450, xaxis_title="Importance")
+        st.plotly_chart(fig, width="stretch")
+    with right:
+        st.subheader("How it works")
+        st.markdown("""
+**Failure model** (random forest). Predicts whether a machine will fail in the next 24 hours.
+It reads the raw sensors plus rolling averages, how jumpy each signal is, 24-hour trends, and how
+far each reading has moved from that machine's own normal.
 
-    st.markdown("""
-**How it works**
-- **Failure classifier** (Random Forest): predicts whether a machine will fail within 24 hours,
-  using raw sensor readings plus rolling means, volatility, 24h trends, and deviation from each
-  machine's own baseline.
-- **Anomaly detector** (Isolation Forest): trained only on healthy operation, so it flags
-  *any* unusual behavior — including fault types it has never seen.
-- Models are evaluated on machines held out from training to avoid leakage.
+**Anomaly detector** (isolation forest). Trained only on healthy running, so it flags anything
+that doesn't look healthy, including fault types it has never seen.
+
+**Fair testing.** Whole machines are held back from training and used only for scoring, so the
+model can't memorize a machine it is later graded on.
 """)

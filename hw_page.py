@@ -10,6 +10,7 @@ import hw_health as hh
 from fix_ui import render_fixes
 from pc_monitor import load_history
 from pc_page import COLLECTOR_VERSION, get_collector
+from style import palette, status_md
 
 EVENT_DAYS = 90
 BATTERY_REPLACE_AT = 70  # % of original capacity; a common point where laptop makers suggest replacing
@@ -59,8 +60,9 @@ def _when(d: datetime | None) -> str:
 def render():
     get_collector(COLLECTOR_VERSION)  # keep collecting history for the forecasts
 
+    st.caption(f"THIS COMPUTER · LAST {EVENT_DAYS} DAYS OF HARDWARE RECORDS")
     st.title("Hardware health")
-    st.caption("Checks Windows' own hardware records for early signs of failure. Everything runs locally.")
+    st.caption("Reads Windows' own hardware records for early signs of failure. Nothing leaves this PC.")
     with st.sidebar:
         if st.button(":material/refresh: Re-run checks", width="stretch"):
             st.cache_data.clear()
@@ -88,7 +90,7 @@ def render():
     with st.container(horizontal=True):
         st.metric(f"Hardware events ({EVENT_DAYS}d)", len(ev), border=True,
                   help="Real hardware problems Windows logged: hardware errors, disk errors, blue screens, ...")
-        st.metric("Drive status", dr["health"].iloc[0] if not dr.empty else "Unknown", border=True)
+        st.metric("Drive status", status_md(dr["health"].iloc[0]) if not dr.empty else "Unknown", border=True)
         if batt:
             st.metric("Battery health", f"{batt.health_percent:.0f}%", border=True,
                       help="Charge it can hold now vs. when new.")
@@ -242,15 +244,16 @@ def render():
 
 
 def _battery_chart(batt: hh.BatteryInfo, fc: hh.Forecast | None) -> alt.Chart:
+    c = palette()
     h = batt.history[["date", "health_percent"]]
     y = alt.Y("health_percent:Q", title="Capacity vs. new (%)",
               scale=alt.Scale(domain=[max(0, min(h.health_percent.min(), BATTERY_REPLACE_AT) - 10), 102]))
-    line = alt.Chart(h).mark_line().encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b %Y")), y=y,
+    line = alt.Chart(h).mark_line(color=c.INK, strokeWidth=1.5).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b %Y")), y=y,
                                            tooltip=["date:T", alt.Tooltip("health_percent:Q", format=".1f")])
     layers = [line, alt.Chart(pd.DataFrame({"y": [BATTERY_REPLACE_AT]}))
-              .mark_rule(color="#d62728", strokeDash=[4, 4]).encode(y="y:Q")]
+              .mark_rule(color=c.CRIT, strokeDash=[4, 4]).encode(y="y:Q")]
     if fc and fc.hits_at and fc.hits_at > datetime.now():
         proj = pd.DataFrame({"date": [h.date.max(), pd.Timestamp(fc.hits_at)],
                              "health_percent": [h.health_percent.iloc[-1], BATTERY_REPLACE_AT]})
-        layers.append(alt.Chart(proj).mark_line(strokeDash=[6, 4], opacity=0.7).encode(x="date:T", y=y))
+        layers.append(alt.Chart(proj).mark_line(color=c.ACCENT, strokeDash=[6, 4]).encode(x="date:T", y=y))
     return alt.layer(*layers).properties(height=280)

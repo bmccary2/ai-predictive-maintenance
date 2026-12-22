@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 
 import fixes
+from style import palette, status_md
 from fix_ui import render_fixes
 from pc_monitor import (
     INTERVAL_S, LHM_URL, METRICS, MIN_TRAIN_SAMPLES, PC_DATA, SENSOR_METRICS, Collector,
@@ -23,10 +24,11 @@ def get_collector(version: int) -> Collector:
 def render():
     get_collector(COLLECTOR_VERSION)
 
-    st.title("My PC (live)")
+    st.caption(f"THIS COMPUTER · LIVE · EVERY {INTERVAL_S} SECONDS")
+    st.title("My PC")
     st.caption(
-        f"Samples this computer every {INTERVAL_S}s. The AI learns what's normal for *your* machine "
-        f"and flags anything unusual. Data is kept locally in `{PC_DATA.as_posix()}`."
+        "Learns how this computer normally behaves and points out when something is off. "
+        f"Readings stay on this PC in `{PC_DATA.as_posix()}`."
     )
 
     with st.sidebar:
@@ -106,7 +108,7 @@ def live(window: str | None):
             status = "Unusual" if cur.anomaly else "Normal"
             st.metric("Health score", f"{cur.health:.0f}/100", border=True,
                       help="How typical the current behavior is for this PC. Below 50 counts as unusual.")
-            st.metric("Status", status, border=True)
+            st.metric("Status", status_md(status), border=True)
         st.metric("CPU load", f"{cur.cpu_percent:.0f}%", border=True)
         if pd.notna(cur.cpu_temp_c):
             st.metric("CPU temp", f"{cur.cpu_temp_c:.0f} °C", border=True)
@@ -137,16 +139,24 @@ def live(window: str | None):
     # ---- Charts ----
     if bundle is not None:
         st.subheader("Health score over time")
-        st.area_chart(scored, x="timestamp", y="health", height=200, y_label="Health",
+        st.line_chart(scored, x="timestamp", y="health", height=200, y_label="Health", color=palette().HEALTH,
                       x_label="", alt="Health score over time")
 
     shown = [m for m in METRICS if scored[m].notna().any()]
     st.subheader("Sensors")
     cols = st.columns(3)
     for i, m in enumerate(shown):
-        with cols[i % 3], st.container(border=True):
-            st.markdown(f"**{METRICS[m]}**")
-            st.line_chart(scored, x="timestamp", y=m, height=160, x_label="", y_label="",
+        name, _, unit = METRICS[m].partition(" (")
+        unit = unit.rstrip(")")
+        now_val = scored[m].dropna().iloc[-1]
+        digits = 0 if abs(now_val) >= 100 or unit in ("%", "°C") else 1 if abs(now_val) >= 1 else 2
+        value = f"{now_val:,.{digits}f}" + ("%" if unit == "%" else f" {unit}" if unit else "")
+        normal = None
+        if bundle is not None and m in bundle["features"]:
+            normal = f"normal ≈ {typical(bundle, m):,.{digits}f}"
+        with cols[i % 3], st.container(border=True, gap="small"):
+            st.metric(name, value, normal, delta_color="off", delta_arrow="off")
+            st.line_chart(scored, x="timestamp", y=m, height=120, x_label="", y_label="",
                           alt=f"{METRICS[m]} over time")
 
     if bundle is not None:
