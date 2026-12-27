@@ -20,7 +20,8 @@ python -m venv .venv
 | `generate_data.py` | Simulates hourly sensor data with daily load cycles and three fault types (bearing wear, overheating, pressure leak) that degrade gradually before a failure. |
 | `features.py` | Rolling means/std (6h, 24h), 24h trend, and deviation from each machine's own baseline. |
 | `train.py` | **Random Forest** predicts "failure within 24h"; **Isolation Forest** (trained on healthy data only) flags any anomaly. Evaluated on machines held out from training. |
-| `app.py` | Dashboard: fleet overview + risk heatmap, per-machine sensor charts with anomaly markers, model insights. A time slider replays history so you can watch alerts build before a failure. |
+| `app.py` | Dashboard pages: Fleet (a plant floor you can replay through time), Machine (linked sensor charts) and Model (try different alert levels against known failures). |
+| `widgets.py`, `web/` | The interactive plant floor and strip charts (Streamlit custom components, plain JavaScript). |
 
 ## Results (held-out machines)
 
@@ -30,7 +31,7 @@ python -m venv .venv
 
 ## Monitor your own computer
 
-Pick **My PC (live)** in the sidebar. While the dashboard is running, a background thread samples
+Pick **My PC** in the sidebar. While the dashboard is running, a background thread samples
 CPU load, memory, swap, disk and network throughput, process count, CPU clock, disk space, and
 battery every 5 seconds into `data/pc_metrics_v2.csv` (`pc_monitor.py`).
 
@@ -62,7 +63,7 @@ To keep logging without the dashboard open: `.\.venv\Scripts\python.exe pc_monit
 
 ## Hardware health
 
-Pick **Hardware health** in the sidebar (`hw_page.py`, `hw_health.py`). No admin rights needed.
+Pick **Hardware** in the sidebar (`hw_page.py`, `hw_health.py`). No admin rights needed.
 
 | Tab | What it checks | Source |
 |---|---|---|

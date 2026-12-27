@@ -34,16 +34,15 @@ def render_fixes(issues: list[Issue], key_prefix: str, title: str = "Suggested f
         return
     sysinfo = system_info()
     drives = drive_names()
-    st.subheader(f":material/build: {title}")
-    st.caption("Ordered from quickest to most involved. Buttons only *open* Windows tools; "
-               "nothing is changed unless you do it there.")
+    st.subheader(title, anchor=False)
+    st.caption("Steps go from quickest to slowest. The buttons open Windows tools and change nothing themselves.")
     for n, issue in enumerate(issues):
         pb = PLAYBOOKS[issue.key]
         badge, color = BADGES[issue.severity]
         label = f"{issue.headline}  :{color}-badge[{'Predicted' if issue.predicted else badge}]"
         expanded = expand_first and n == 0 and issue.severity != "info"
         with st.expander(label, expanded=expanded, icon=ICONS[issue.severity], key=f"{key_prefix}_exp_{issue.key}"):
-            st.markdown(f"**What we found:** {issue.evidence}")
+            st.markdown(f"{issue.evidence}")
             st.caption(pb.why)
             steps = [*issue.extra_steps, *maker_steps(issue.key, sysinfo["maker"], drives), *pb.steps]
             for i, step in enumerate(steps, start=1):
@@ -55,4 +54,4 @@ def render_fixes(issues: list[Issue], key_prefix: str, title: str = "Suggested f
                                   on_click=_open, args=(step.action,), width="content",
                                   icon=":material/open_in_new:")
             if sysinfo["model"]:
-                st.caption(f"Tips tailored for your {sysinfo['model']}.")
+                st.caption(f"Includes steps for your {sysinfo['model']}.")

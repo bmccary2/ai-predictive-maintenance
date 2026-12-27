@@ -7,70 +7,70 @@ port = 8501
 # Hides developer extras like the Deploy button but keeps the menu (with the Light/Dark setting).
 toolbarMode = "viewer"
 
-# Graphite control-room look with one electric-blue accent. Defining both [theme.dark] and
-# [theme.light] adds a Light/Dark/System choice under the ⋮ menu → Settings.
-# Fonts are ones Windows already ships (Bahnschrift is a DIN-style industrial face), so nothing is
-# downloaded from a font service; other systems fall back to their own sans/mono fonts.
-# Chart colors that Plotly/Altair need explicitly live in style.py (DARK / LIGHT): keep them in sync.
+# Machine-shop enamel green. Yellow and red mean trouble and are used for nothing else.
+# Defining both [theme.dark] and [theme.light] adds a Light/Dark choice under the menu, Settings.
+# Fonts ship with Windows (Bahnschrift is a DIN-style face), so nothing is downloaded; other systems
+# fall back. Colors that Plotly/Altair need explicitly live in style.py: keep them in sync.
 [theme]
 showWidgetBorder = true
 showSidebarBorder = false
-baseRadius = "4px"
-buttonRadius = "4px"
+baseRadius = "2px"
+buttonRadius = "2px"
 font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
 headingFont = "Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif"
 codeFont = "'Cascadia Mono', Consolas, ui-monospace, monospace"
 baseFontSize = 15
 headingFontWeights = [600, 600, 600, 600, 600, 600]
-headingFontSizes = ["2.4rem", "1.5rem", "1.2rem", "1rem", "0.9rem", "0.8rem"]
-metricValueFontSize = "2rem"
+headingFontSizes = ["2.7rem", "1.7rem", "1.35rem", "1.1rem", "1rem", "0.9rem"]
+metricValueFontSize = "1.7rem"
 metricValueFontWeight = 600
-linkUnderline = false
-paddingTop = "1.5rem"
+linkUnderline = true
+paddingTop = "0.5rem"
 
 [theme.dark]
-primaryColor = "#3B9EFF"
-backgroundColor = "#171614"
-secondaryBackgroundColor = "#22201D"
-textColor = "#EDE8DF"
-linkColor = "#8CC4FF"
-borderColor = "#3A3631"
-redColor = "#F0544A"
-orangeColor = "#E8833A"
-yellowColor = "#E0A63A"
-greenColor = "#4CAF84"
-blueColor = "#3B9EFF"
-grayColor = "#9A938A"
-chartCategoricalColors = ["#E8E2D6", "#3B9EFF", "#2FBFAE", "#E0A63A", "#9C8CD0", "#8A817C", "#8CC4FF"]
-chartSequentialColors = ["#1E1C19", "#1A2633", "#18314D", "#173A63", "#1D4F87", "#2867AE", "#3B9EFF", "#69B4FF", "#9FCEFF", "#D6ECFF"]
-dataframeHeaderBackgroundColor = "#22201D"
-dataframeBorderColor = "#3A3631"
+primaryColor = "#8CC9A8"
+backgroundColor = "#1A2620"
+secondaryBackgroundColor = "#25342C"
+textColor = "#E9EDE2"
+linkColor = "#A9DBC0"
+borderColor = "#43564B"
+redColor = "#FF6B4A"
+orangeColor = "#F39A4A"
+yellowColor = "#F3C34B"
+greenColor = "#8CC9A8"
+blueColor = "#9DB9C9"
+grayColor = "#A3B0A6"
+chartCategoricalColors = ["#E9EDE2", "#8CC9A8", "#9DB9C9", "#C9B78C", "#A3B0A6"]
+chartSequentialColors = ["#25342C", "#2E4238", "#385144", "#436251", "#4F745F", "#5D886F", "#6B9C80", "#7BB293", "#8CC9A8", "#BCE6CE"]
+dataframeHeaderBackgroundColor = "#25342C"
+dataframeBorderColor = "#34463C"
 
 [theme.light]
-primaryColor = "#1F6FD1"
-backgroundColor = "#F5F2EB"
-secondaryBackgroundColor = "#EBE6DB"
-textColor = "#1F1D1A"
-linkColor = "#1857A8"
-borderColor = "#D9D2C3"
-redColor = "#B42318"
-orangeColor = "#C2410C"
-yellowColor = "#B7791F"
-greenColor = "#2F7D5B"
-blueColor = "#1F6FD1"
-grayColor = "#77716A"
-chartCategoricalColors = ["#2B2925", "#1F6FD1", "#1E8C7E", "#B7791F", "#6B5B95", "#8A817C", "#0B4A99"]
-chartSequentialColors = ["#F5F2EB", "#E3E8EE", "#C9D8EB", "#A9C8EE", "#7EAAE3", "#4F8AD9", "#1F6FD1", "#185AAB", "#124482", "#0B2E5C"]
-dataframeHeaderBackgroundColor = "#EBE6DB"
-dataframeBorderColor = "#D9D2C3"
+primaryColor = "#2E6E51"
+backgroundColor = "#E8EDE6"
+secondaryBackgroundColor = "#DAE2D8"
+textColor = "#18241E"
+linkColor = "#225940"
+borderColor = "#B4C1B6"
+redColor = "#C8351D"
+orangeColor = "#B85A0C"
+yellowColor = "#D79A00"
+yellowTextColor = "#7A5600"
+greenColor = "#2E6E51"
+blueColor = "#3F6478"
+grayColor = "#5C6B62"
+chartCategoricalColors = ["#18241E", "#2E6E51", "#3F6478", "#80692F", "#5C6B62"]
+chartSequentialColors = ["#DAE2D8", "#C3D3C5", "#ABC4B1", "#93B49D", "#7BA58A", "#639577", "#4B8264", "#2E6E51", "#1F523B", "#123626"]
+dataframeHeaderBackgroundColor = "#DAE2D8"
+dataframeBorderColor = "#C6D0C6"
 
-# Same graphite sidebar in both modes (the logo is drawn for it).
+# Same dark green sidebar in both modes (the logo is drawn for it).
 [theme.sidebar]
-backgroundColor = "#0F0E0D"
-secondaryBackgroundColor = "#1C1A18"
-textColor = "#EDE8DF"
-borderColor = "#2E2B27"
-primaryColor = "#3B9EFF"
-linkColor = "#8CC4FF"
-codeBackgroundColor = "#1C1A18"
-codeTextColor = "#EDE8DF"
+backgroundColor = "#14201B"
+secondaryBackgroundColor = "#22322A"
+textColor = "#E9EDE2"
+borderColor = "#3A4D42"
+primaryColor = "#8CC9A8"
+linkColor = "#A9DBC0"
+codeBackgroundColor = "#22322A"
+codeTextColor = "#E9EDE2"

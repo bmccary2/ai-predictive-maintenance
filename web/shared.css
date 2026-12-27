@@ -1,0 +1,35 @@
+:host, .root {
+  --ink: var(--st-text-color);
+  --soft: color-mix(in srgb, var(--st-text-color) 68%, var(--st-background-color));
+  --rule: var(--st-border-color);
+  --panel: var(--st-secondary-background-color);
+  --page: var(--st-background-color);
+  --go: var(--st-primary-color);
+  --caution: var(--st-yellow-color);
+  --danger: var(--st-red-color);
+}
+.root { font: 400 15px/1.45 var(--st-font); color: var(--ink); }
+.root * { box-sizing: border-box; min-width: 0; }
+.root h1, .root h2 { font-family: var(--st-heading-font); font-weight: 600; margin: 0; text-wrap: balance; }
+.root p { margin: 0; }
+.root button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 2px;
+}
+.root :focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.root .key {
+  border: 1px solid var(--rule); padding: 5px 14px; min-height: 34px; background: var(--panel);
+}
+.root .key:hover { border-color: var(--go); }
+.root .key:active { transform: translateY(1px); }
+.num { font-family: var(--st-heading-font); font-variant-numeric: tabular-nums; }
+
+/* Machine drawing. --paint is the enamel color; risk repaints it. */
+.unit { display: block; width: 100%; overflow: visible; }
+.unit .body { fill: var(--paint, var(--enamel)); stroke: color-mix(in srgb, var(--paint, var(--enamel)) 45%, var(--ink)); stroke-width: 1.2; }
+.unit .plate, .unit .foot { fill: color-mix(in srgb, var(--ink) 34%, var(--page)); }
+.unit .steel { fill: color-mix(in srgb, var(--ink) 72%, var(--page)); }
+.unit .fins { stroke: color-mix(in srgb, var(--paint, var(--enamel)) 45%, var(--ink)); stroke-width: 1.2; opacity: .55; }
+.unit .eye { fill: var(--page); stroke: color-mix(in srgb, var(--paint, var(--enamel)) 45%, var(--ink)); stroke-width: 1.2; }
+.unit .wheel { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.unit .hub { fill: var(--ink); stroke: none; }
+.root { --enamel: color-mix(in srgb, var(--go) 46%, var(--page)); }
