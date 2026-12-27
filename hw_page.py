@@ -10,6 +10,7 @@ import hw_health as hh
 from fix_ui import render_fixes
 from pc_monitor import load_history
 from pc_page import COLLECTOR_VERSION, get_collector
+from specs import show_specs
 from style import palette
 
 EVENT_DAYS = 90
@@ -99,6 +100,7 @@ def render():
     if batt:
         facts.append(f"The battery holds {batt.health_percent:.0f}% of what it did when new.")
     st.markdown(" ".join(facts) + " These checks run on this PC and send nothing out.")
+    show_specs()
     render_fixes(issues, key_prefix="hw")
 
     tab_ev, tab_drive, tab_batt, tab_fc = st.tabs(

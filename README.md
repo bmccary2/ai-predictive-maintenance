@@ -31,7 +31,7 @@ python -m venv .venv
 
 ## Monitor your own computer
 
-Pick **My PC** in the sidebar. While the dashboard is running, a background thread samples
+Pick **My PC** in the sidebar. The top of the page lists your PC's processor, graphics, memory, and storage. While the dashboard is running, a background thread samples
 CPU load, memory, swap, disk and network throughput, process count, CPU clock, disk space, and
 battery every 5 seconds into `data/pc_metrics_v2.csv` (`pc_monitor.py`).
 

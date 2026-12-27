@@ -3,12 +3,13 @@ import pandas as pd
 import streamlit as st
 
 import fixes
-from widgets import strip_charts
 from fix_ui import render_fixes
 from pc_monitor import (
     INTERVAL_S, LHM_URL, METRICS, MIN_TRAIN_SAMPLES, PC_DATA, SENSOR_METRICS, Collector,
     check_lhm, explain, load_baseline, load_history, needs_retrain, score, train_baseline, typical,
 )
+from specs import show_specs
+from widgets import strip_charts
 
 WINDOWS = {"15 min": "15min", "1 hour": "1h", "24 hours": "24h", "All": None}
 COLLECTOR_VERSION = 3  # bump when the collected columns change so a fresh collector starts
@@ -106,6 +107,7 @@ def live(window: str | None):
         facts.append(f"The battery is at {cur.battery_percent:.0f}% and "
                      + ("plugged in." if cur.power_plugged == 1 else "not plugged in."))
     st.markdown(" ".join(facts))
+    show_specs()
 
     if bundle is not None and cur.anomaly:
         reasons = explain(cur, bundle)
