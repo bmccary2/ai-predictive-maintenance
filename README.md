@@ -21,7 +21,7 @@ python -m venv .venv
 | `features.py` | Rolling means/std (6h, 24h), 24h trend, and deviation from each machine's own baseline. |
 | `train.py` | **Random Forest** predicts "failure within 24h"; **Isolation Forest** (trained on healthy data only) flags any anomaly. Evaluated on machines held out from training. |
 | `app.py` | Dashboard pages: Fleet (a plant floor you can replay through time), Machine (linked sensor charts) and Model (try different alert levels against known failures). |
-| `widgets.py`, `web/` | The interactive plant floor and strip charts (Streamlit custom components, plain JavaScript). |
+| `widgets.py`, `web/` | The interactive plant floor and strip charts (Streamlit custom components, plain JavaScript), and the 3D circuit board opening (WebGL2, skippable, off when Windows reduces animations). |
 
 ## Results (held-out machines)
 

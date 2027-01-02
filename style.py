@@ -4,10 +4,10 @@ from types import SimpleNamespace
 import streamlit as st
 
 # CAUTION and DANGER mean trouble, as on a shop floor. Use INK, SOFT and ACCENT for everything else.
-DARK = dict(INK="#E9EDE2", SOFT="#A3B0A6", ACCENT="#8CC9A8", CAUTION="#F3C34B", DANGER="#FF6B4A",
-            BG="#1A2620", RULE="#43564B", GRID="#2C3D34")
-LIGHT = dict(INK="#18241E", SOFT="#5C6B62", ACCENT="#2E6E51", CAUTION="#D79A00", DANGER="#C8351D",
-             BG="#E8EDE6", RULE="#B4C1B6", GRID="#D3DCD2")
+DARK = dict(INK="#EEF1FF", SOFT="#A4A9C8", ACCENT="#38B6FF", CAUTION="#FFC24B", DANGER="#FF5964",
+            BG="#000000", RULE="#2C2F50", GRID="#1A1C32")
+LIGHT = dict(INK="#10112A", SOFT="#5A5F80", ACCENT="#0A6FC2", CAUTION="#D79A00", DANGER="#CF2436",
+             BG="#F5F6FD", RULE="#BFC4E0", GRID="#DDE1F3")
 
 
 def palette() -> SimpleNamespace:
@@ -23,3 +23,15 @@ def plotly_frame(fig, height: int, **layout):
     fig.update_xaxes(gridcolor=c.GRID, linecolor=c.RULE, zeroline=False)
     fig.update_yaxes(showgrid=False, zeroline=False)
     return fig
+
+
+def page_glow():
+    """Purple light rising from the bottom of the page and a little blue at the top, in dark mode only."""
+    if st.context.theme.type == "light":
+        return
+    st.html("""<style>
+    [data-testid="stApp"] { background-image:
+        radial-gradient(75% 38% at 55% 104%, #5b1fb366, transparent),
+        radial-gradient(60% 34% at 70% -8%, #0f4f9c4d, transparent); }
+    [data-testid="stHeader"] { background: #0000; }
+    </style>""")

@@ -72,6 +72,25 @@ _STRIPS = st.components.v2.component(
 )
 
 
+_OPENING = st.components.v2.component(
+    "opening", html="<span hidden></span>", css=":host { display: none; }", js=_web("shared.js", "opening.js"),
+)
+
+
+def opening():
+    """Full-screen hardware zoom-out, once per browser tab. Skipped when the viewer prefers reduced motion."""
+    st.html("<style>.st-key-opening-slot { position: absolute; }</style>")
+    with st.container(key="opening-slot"):
+        _OPENING(key="opening", data={"replay": st.session_state.get("opening_replays", 0)})
+
+
+def replay_opening():
+    """Sidebar button that plays the opening again."""
+    def again():
+        st.session_state.opening_replays = st.session_state.get("opening_replays", 0) + 1
+    st.sidebar.button("Replay the opening", type="tertiary", on_click=again)
+
+
 def _ms(times) -> list[int]:
     return (pd.DatetimeIndex(times).as_unit("ms").asi8).tolist()
 

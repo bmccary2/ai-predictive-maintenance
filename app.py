@@ -16,12 +16,14 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from features import SENSORS, build_features
-from style import palette, plotly_frame
-from widgets import floor_data, plant_floor, strip_charts
+from style import page_glow, palette, plotly_frame
+from widgets import floor_data, opening, plant_floor, replay_opening, strip_charts
 
 st.set_page_config(page_title="Predictive Maintenance", page_icon=":material/mode_fan:", layout="wide")
 st.logo("assets/logo.svg", icon_image="assets/mark.svg", size="large")
 C = palette()  # chart colors for the viewer's light/dark mode
+page_glow()
+opening()
 
 MODELS = Path("models")
 DATA = Path("data/sensor_data.csv")
@@ -280,6 +282,7 @@ if IS_WINDOWS:
 page = st.navigation(pages, expanded=True)
 if page in pc_pages:
     page.run()
+    replay_opening()
     st.stop()
 
 # Keep the upload in the entry point so it persists across the plant pages.
@@ -306,3 +309,4 @@ latest = view.sort_values("timestamp").groupby("machine_id").tail(1).set_index("
 latest["status"] = latest["risk_smooth"].apply(status_of)
 
 page.run()
+replay_opening()

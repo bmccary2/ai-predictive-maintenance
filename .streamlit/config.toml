@@ -7,15 +7,16 @@ port = 8501
 # Hides developer extras like the Deploy button but keeps the menu (with the Light/Dark setting).
 toolbarMode = "viewer"
 
-# Machine-shop enamel green. Yellow and red mean trouble and are used for nothing else.
+# Black circuit board: electric blue for data, purple for buttons and selections.
+# Yellow and red mean trouble and are used for nothing else.
 # Defining both [theme.dark] and [theme.light] adds a Light/Dark choice under the menu, Settings.
 # Fonts ship with Windows (Bahnschrift is a DIN-style face), so nothing is downloaded; other systems
 # fall back. Colors that Plotly/Altair need explicitly live in style.py: keep them in sync.
 [theme]
 showWidgetBorder = true
 showSidebarBorder = false
-baseRadius = "2px"
-buttonRadius = "2px"
+baseRadius = "8px"
+buttonRadius = "8px"
 font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
 headingFont = "Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif"
 codeFont = "'Cascadia Mono', Consolas, ui-monospace, monospace"
@@ -28,49 +29,51 @@ linkUnderline = true
 paddingTop = "0.5rem"
 
 [theme.dark]
-primaryColor = "#8CC9A8"
-backgroundColor = "#1A2620"
-secondaryBackgroundColor = "#25342C"
-textColor = "#E9EDE2"
-linkColor = "#A9DBC0"
-borderColor = "#43564B"
-redColor = "#FF6B4A"
-orangeColor = "#F39A4A"
-yellowColor = "#F3C34B"
-greenColor = "#8CC9A8"
-blueColor = "#9DB9C9"
-grayColor = "#A3B0A6"
-chartCategoricalColors = ["#E9EDE2", "#8CC9A8", "#9DB9C9", "#C9B78C", "#A3B0A6"]
-chartSequentialColors = ["#25342C", "#2E4238", "#385144", "#436251", "#4F745F", "#5D886F", "#6B9C80", "#7BB293", "#8CC9A8", "#BCE6CE"]
-dataframeHeaderBackgroundColor = "#25342C"
-dataframeBorderColor = "#34463C"
+primaryColor = "#A855F7"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#0E0F1C"
+textColor = "#EEF1FF"
+linkColor = "#6CC9FF"
+borderColor = "#2C2F50"
+redColor = "#FF5964"
+orangeColor = "#FF9A4D"
+yellowColor = "#FFC24B"
+greenColor = "#4FD6A8"
+blueColor = "#38B6FF"
+violetColor = "#A855F7"
+grayColor = "#A4A9C8"
+chartCategoricalColors = ["#38B6FF", "#A855F7", "#EEF1FF", "#4FD6A8", "#A4A9C8"]
+chartSequentialColors = ["#0B1630", "#0E2147", "#102E62", "#123D80", "#144E9F", "#1761BE", "#1C78DA", "#2793F0", "#38B6FF", "#9ADBFF"]
+dataframeHeaderBackgroundColor = "#0E0F1C"
+dataframeBorderColor = "#20223C"
 
 [theme.light]
-primaryColor = "#2E6E51"
-backgroundColor = "#E8EDE6"
-secondaryBackgroundColor = "#DAE2D8"
-textColor = "#18241E"
-linkColor = "#225940"
-borderColor = "#B4C1B6"
-redColor = "#C8351D"
+primaryColor = "#7A22D6"
+backgroundColor = "#F5F6FD"
+secondaryBackgroundColor = "#E6E9F8"
+textColor = "#10112A"
+linkColor = "#0A5FA8"
+borderColor = "#BFC4E0"
+redColor = "#CF2436"
 orangeColor = "#B85A0C"
 yellowColor = "#D79A00"
 yellowTextColor = "#7A5600"
-greenColor = "#2E6E51"
-blueColor = "#3F6478"
-grayColor = "#5C6B62"
-chartCategoricalColors = ["#18241E", "#2E6E51", "#3F6478", "#80692F", "#5C6B62"]
-chartSequentialColors = ["#DAE2D8", "#C3D3C5", "#ABC4B1", "#93B49D", "#7BA58A", "#639577", "#4B8264", "#2E6E51", "#1F523B", "#123626"]
-dataframeHeaderBackgroundColor = "#DAE2D8"
-dataframeBorderColor = "#C6D0C6"
+greenColor = "#14775A"
+blueColor = "#0A6FC2"
+violetColor = "#7A22D6"
+grayColor = "#5A5F80"
+chartCategoricalColors = ["#0A6FC2", "#7A22D6", "#10112A", "#14775A", "#5A5F80"]
+chartSequentialColors = ["#DCE6F8", "#BCD3F2", "#9BBFEB", "#7AABE2", "#5997D8", "#3883CD", "#0A6FC2", "#085A9E", "#06457A", "#043057"]
+dataframeHeaderBackgroundColor = "#E6E9F8"
+dataframeBorderColor = "#D0D4EA"
 
-# Same dark green sidebar in both modes (the logo is drawn for it).
+# Same black sidebar in both modes (the logo is drawn for it).
 [theme.sidebar]
-backgroundColor = "#14201B"
-secondaryBackgroundColor = "#22322A"
-textColor = "#E9EDE2"
-borderColor = "#3A4D42"
-primaryColor = "#8CC9A8"
-linkColor = "#A9DBC0"
-codeBackgroundColor = "#22322A"
-codeTextColor = "#E9EDE2"
+backgroundColor = "#07070F"
+secondaryBackgroundColor = "#15162A"
+textColor = "#EEF1FF"
+borderColor = "#2C2F50"
+primaryColor = "#A855F7"
+linkColor = "#6CC9FF"
+codeBackgroundColor = "#15162A"
+codeTextColor = "#EEF1FF"

@@ -4,7 +4,8 @@
   --rule: var(--st-border-color);
   --panel: var(--st-secondary-background-color);
   --page: var(--st-background-color);
-  --go: var(--st-primary-color);
+  --go: var(--st-blue-color);
+  --act: var(--st-primary-color);
   --caution: var(--st-yellow-color);
   --danger: var(--st-red-color);
 }
@@ -13,13 +14,13 @@
 .root h1, .root h2 { font-family: var(--st-heading-font); font-weight: 600; margin: 0; text-wrap: balance; }
 .root p { margin: 0; }
 .root button {
-  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 2px;
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 8px;
 }
 .root :focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 .root .key {
   border: 1px solid var(--rule); padding: 5px 14px; min-height: 34px; background: var(--panel);
 }
-.root .key:hover { border-color: var(--go); }
+.root .key:hover { border-color: var(--act); }
 .root .key:active { transform: translateY(1px); }
 .num { font-family: var(--st-heading-font); font-variant-numeric: tabular-nums; }
 

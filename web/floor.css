@@ -28,7 +28,8 @@
 .record { margin-top: 26px; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
 .controls .when { font-size: 1.25rem; font-weight: 600; min-width: 11em; }
-.controls .play { min-width: 92px; }
+.root .controls .play { min-width: 92px; background: #8b2fe6; border-color: #a855f7; color: #fff; }
+.root .controls .play:hover { background: #9a45f0; }
 .controls .hint { color: var(--soft); font-size: 14px; margin-left: auto; }
 .tape { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; }
 .tape canvas { display: block; width: 100%; }
